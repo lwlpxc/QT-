@@ -18,29 +18,11 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
-    nowmenu.cpp \
-    TcpClient.cpp \
-    OrderManager.cpp \
-    MenuManager.cpp \
-    OrderMessageHandler.cpp \
-    MenuMessageHandler.cpp \
-    MainWindowSlotHandler.cpp \
-    NowMenuSlotHandler.cpp \
-    ModuleFactory.cpp
+    nowmenu.cpp
 
 HEADERS += \
     mainwindow.h \
-    nowmenu.h \
-    ITcpClient.h \
-    IMessageHandler.h \
-    TcpClient.h \
-    OrderManager.h \
-    MenuManager.h \
-    OrderMessageHandler.h \
-    MenuMessageHandler.h \
-    MainWindowSlotHandler.h \
-    NowMenuSlotHandler.h \
-    ModuleFactory.h
+    nowmenu.h
 
 FORMS += \
     mainwindow.ui \

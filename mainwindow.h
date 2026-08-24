@@ -1,19 +1,3 @@
-﻿/**
- * @file mainwindow.h
- * @brief 主窗口 - UI层
- *
- * 顾客点餐主界面，负责UI展示和模块组装。
- * 实际TCP通信委托给TcpClient，消息处理委托给OrderMessageHandler，
- * 订单管理委托给OrderManager，按钮事件委托给MainWindowSlotHandler。
- *
- * 设计要点：
- * - 所有业务模块通过ModuleFactory创建，实现可配置加载
- * - 模块间通过信号槽通信，实现松耦合
- * - 消息路由：TCP数据到达后按\n拆分，分发给各消息处理器
- * - 子窗口nowMenu的创建由requestOpenMenu信号触发
- * - 窗口本身只负责UI初始化、模块组装和消息路由
- */
-
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
@@ -27,13 +11,13 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QListWidgetItem>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QHostAddress>
+#include <vector>
+#include <algorithm>
 
-class nowMenu;
-class ITcpClient;
-class TcpClient;
-class OrderManager;
-class OrderMessageHandler;
-class MainWindowSlotHandler;
+class nowMenu;   // ǰ������
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -47,43 +31,49 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+    void addDishItem(const QString &dishName,double Price);
+    void EazeMessbox(QString YouSay, bool IsTip, QString YouTip);
+    void delDishItem();
+    void updateTotalPrice();
+    void updateSeatButtons(const QString &seatList);
+    void order();
+
+
 private slots:
-    // TCP通信事件
-    void onTcpConnected();
-    void onDataReceived(const QString &data);
-    void onTcpError(const QString &error);
+    void onConnectedSlot();
+    void onRecvDataSlot();
 
-    // 消息处理事件
-    void onSeatStateChanged(const QString &seatList);
+    void on_pushButton_addmenu_clicked();
+    void onErrorSlot();
 
-    // 按钮处理信号
-    void onOpenMenuRequested();
-    void onMessageBoxRequested(const QString &text);
+    void on_pushButton_last_clicked();
 
 private:
     Ui::MainWindow *ui;
+    void mainWindowInit();
 
-    // 功能模块指针
-    ITcpClient *m_tcpClient;
-    OrderManager *m_orderManager;
-    OrderMessageHandler *m_orderMsgHandler;
-    MainWindowSlotHandler *m_slotHandler;
+    QTcpSocket *tcpSocket;
 
-    // 子窗口
-    nowMenu *m_nowMenu;
+    QListWidgetItem *delMyBtn;
 
-    // 输入法
+    int currentSeat;   // ��ǰѡ�����λ�ţ�-1��ʾ��ûѡ��
+
+
+
+    nowMenu *m_nowMenu;   // ��͵���ָ�루���շ�������Ϣʱת��������
+
+    struct MenuNameNumber
+    {
+        QString menuName;
+        int menuNumber;
+        double Price;      // ��¼����˵ĵ��ۣ������ܼ���
+        QLabel *numLabel;
+    };
+    std::vector<struct MenuNameNumber> listMenu;
+
     easyInput *eInput;
-    bool inputFlag;
-
-    // 初始化方法
-    void initModules();
-    void initUI();
-    void connectModules();
-    void updateSeatButtons(const QString &seatList);
-
-    // 消息框工具
-    void showMessageBox(const QString &text);
+    bool   inputFlag;   //�Ƿ������뷨��־λ
 };
+
 
 #endif // MAINWINDOW_H
